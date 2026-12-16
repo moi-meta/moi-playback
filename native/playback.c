@@ -60,7 +60,7 @@ static const char *moi_player_next(void) {
 static double moi_player_call(int op, const char *path, double value) {
     if (op == LOAD || op == STOP) {
         if (backend) backend->close();
-#ifndef MOI_LINUX
+#if !defined(MOI_LINUX) && !defined(MOI_MACOS)
         else moi_player_command(STOP, "", 0);
 #endif
         backend = op == LOAD ? moi_provider_find("moi.playback", 1, sizeof(MoiPlaybackV1)) : NULL;
@@ -70,7 +70,7 @@ static double moi_player_call(int op, const char *path, double value) {
         }
         if (op == STOP) return 1;
     }
-#ifdef MOI_LINUX
+#if defined(MOI_LINUX) || defined(MOI_MACOS)
     if (!backend) return 0;
     double (*command)(int, const char *, double) = backend->command;
 #else
@@ -112,7 +112,7 @@ static int moi_player_video(double x, double y, double w, double h) {
     SDL_Renderer *renderer = SDL_GetRenderer(window);
     SDL_FRect box = { (float)x, (float)y, (float)w, (float)h };
     if (backend) return renderer && backend->display(renderer, &box);
-#ifdef MOI_LINUX
+#if defined(MOI_LINUX) || defined(MOI_MACOS)
     return 0;
 #else
     return renderer && moi_player_display(renderer, &box);
@@ -187,7 +187,7 @@ static void moi_playback_register(SDL_Window *win) {
 static const MoiProvider providers[] = { MOI_PROVIDER("moi.playback.host", 1, host) };
 const MoiPluginV2 moi_moi_playback_plugin = {
     .init = moi_playback_register,
-#ifndef MOI_LINUX
+#if !defined(MOI_LINUX) && !defined(MOI_MACOS)
     .reset = moi_player_reset,
 #endif
     .close = moi_playback_close,

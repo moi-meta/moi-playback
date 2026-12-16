@@ -1,17 +1,17 @@
 # moi-playback
 
-Play a local file or a bundled asset. Windows uses Windows Media Playback and Android uses MediaPlayer. On Linux x64 install [moi-mpv 3.0.0](https://github.com/moi-meta/moi-mpv) and import `moi-mpv:mpv` alongside `moi-playback:playback`. This also selects libmpv on Windows or Android.
+Play a local file or a bundled asset. Windows uses Windows Media Playback and Android uses MediaPlayer. On macOS and Linux x64 install [moi-mpv 3.1.0](https://github.com/moi-meta/moi-mpv) and import `moi-mpv:mpv` alongside `moi-playback:playback`. This also selects libmpv on Windows or Android.
 
-**[0.1.0](https://github.com/moi-meta/moi-playback/releases/tag/v0.1.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.46.0 or later in the 0.x series
+**[0.2.0](https://github.com/moi-meta/moi-playback/releases/tag/v0.2.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.54.0 or later in the 0.x series
 
-**Targets** Windows x64, Android ARM64, Android x86-64 and Linux x64
+**Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
 
 ## Use in a project
 
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-playback@0.1.0
+moi add moi-playback@0.2.0
 ```
 
 ```scheme
