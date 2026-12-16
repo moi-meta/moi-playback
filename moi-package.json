@@ -1,0 +1,43 @@
+{
+  "name": "moi-playback",
+  "version": "0.1.0",
+  "native": {
+    "abi": 2,
+    "provides": {
+      "moi.playback.host": 1
+    },
+    "sdk": {
+      "min": "0.46.0",
+      "before": "1.0.0"
+    },
+    "targets": {
+      "windows-x64": {
+        "sources": [
+          "windows/player.cpp"
+        ],
+        "systemLibraries": [
+          "windowsapp",
+          "d3d11",
+          "shlwapi",
+          "shell32",
+          "gdi32"
+        ]
+      },
+      "linux-x64": {
+        "needs": {
+          "moi.playback": 1
+        }
+      },
+      "android-arm64-v8a": {
+        "sources": [
+          "android/java/org/moi/playback/Playback.java"
+        ]
+      },
+      "android-x86_64": {
+        "sources": [
+          "android/java/org/moi/playback/Playback.java"
+        ]
+      }
+    }
+  }
+}
