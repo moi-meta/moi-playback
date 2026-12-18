@@ -1,0 +1,20 @@
+(import
+  moi
+  (open moi/test)
+  moi-playback:playback)
+
+(test "Playback starts empty and rejects invalid sources"
+  (expect (playback/status) => 'empty)
+  (expect-raises error? (playback/load-file! ""))
+  (expect-raises error? (playback/load-asset! "../music.wav"))
+  (expect-raises error? (playback/fullscreen! 'yes))
+  (expect (playback/status) => 'empty))
+
+(moi/log-line "PASS package probe")
+
+(defevent update [model event]
+  (on (tap x y)
+    => (+ 1 model))
+  (else => model))
+
+(moi/run 0 update (fn [model] (moi/clear #x202629)))
