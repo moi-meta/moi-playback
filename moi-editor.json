@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "libraries": {
+    "moi-playback": {
+      "load-asset!": {
+        "summary": "Load bundled media by a relative asset name. Use forward slashes and omit a leading slash.",
+        "returns": "A boolean indicating whether the player accepted the request. Check `status` for progress.",
+        "example": "(@ \"audio/intro.ogg\")"
+      },
+      "load-file!": {
+        "summary": "Load a filesystem path or a selected Android content URI. Decoding can finish later.",
+        "returns": "A boolean indicating whether the request was accepted.",
+        "example": "(@ (car paths))"
+      },
+      "play!": {
+        "summary": "Start or resume the current media.",
+        "returns": "A boolean indicating whether playback was requested successfully.",
+        "example": "(@)"
+      },
+      "pause!": {
+        "summary": "Pause the current media at its playhead.",
+        "returns": "A boolean indicating whether the request succeeded.",
+        "example": "(@)"
+      },
+      "close!": {
+        "summary": "Leave fullscreen and release the current media.",
+        "returns": "No useful value.",
+        "example": "(@)"
+      },
+      "seek!": {
+        "summary": "Seek to an absolute position in seconds, from 0 to 2147483. For drag previews, send the final position on release.",
+        "returns": "A boolean indicating whether the seek was accepted.",
+        "example": "(@ (+ (%position) 10))"
+      },
+      "volume!": {
+        "summary": "Set the player volume from 0 (silent) to 1 (full).",
+        "returns": "A success flag.",
+        "example": "(@ 0.75)"
+      },
+      "speed!": {
+        "summary": "Set the playback multiplier from 0.5 to 2. Use 1 for normal speed.",
+        "returns": "A success flag.",
+        "example": "(@ 1.25)"
+      },
+      "position": {
+        "summary": "Read the current playhead in seconds.",
+        "returns": "A nonnegative number.",
+        "example": "(def elapsed (@))"
+      },
+      "duration": {
+        "summary": "Read the length of the current media in seconds.",
+        "returns": "A nonnegative number, or zero when unknown.",
+        "example": "(def total (@))"
+      },
+      "status": {
+        "summary": "Check the current state of the media player.",
+        "returns": "One of `empty`, `loading`, `paused`, `playing`, `ended` or `failed`.",
+        "example": "(eq? (@) 'playing)"
+      },
+      "video-size": {
+        "summary": "Read the source dimensions before fitting the video into its display area.",
+        "returns": "Layout bounds at the origin. Check for positive width and height.",
+        "example": "(layout/width (@))"
+      },
+      "video!": {
+        "summary": "Show the video centered in absolute viewport bounds, preserving its aspect ratio.",
+        "returns": "A boolean. Returns `#f` when there is no video size or the draw failed.",
+        "example": "(@ (layout/bounds 0 0 640 360))"
+      },
+      "hide-video!": {
+        "summary": "Hide the video surface while keeping the player loaded.",
+        "returns": "No useful value.",
+        "example": "(@)"
+      },
+      "fullscreen!": {
+        "summary": "Request fullscreen with `#t` or restore the window with `#f`.",
+        "returns": "A success flag.",
+        "example": "(@ #t)"
+      },
+      "brightness!": {
+        "summary": "Set playback brightness using a level from 0 to 1.",
+        "returns": "No useful value.",
+        "example": "(@ 0.8)"
+      },
+      "choose!": {
+        "summary": "Open the platform media picker. Poll `selection` for the result.",
+        "returns": "A boolean indicating whether the picker started.",
+        "example": "(@)"
+      },
+      "selection": {
+        "summary": "Collect the result of the file picker once it is ready.",
+        "returns": "A list of paths or content URIs, an empty list on cancellation, or `#f` while waiting.",
+        "example": "(if-let [paths (@)] (append queue paths) queue)"
+      },
+      "document-provider?": {
+        "summary": "Check whether folder selection uses document grants instead of filesystem paths.",
+        "returns": "True on Android, false on Windows and Linux.",
+        "example": "(@)"
+      },
+      "choose-directory!": {
+        "summary": "Open a folder picker. Use `directory-selection` to collect the result.",
+        "returns": "A boolean indicating whether the picker started.",
+        "example": "(@)"
+      },
+      "directory-selection": {
+        "summary": "Collect the result of the folder picker.",
+        "returns": "A list with the selected path or tree URI, an empty list on cancellation, or `#f` while waiting.",
+        "example": "(def folders (@))"
+      }
+    }
+  }
+}
