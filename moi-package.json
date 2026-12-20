@@ -1,13 +1,13 @@
 {
   "name": "moi-playback",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "native": {
     "abi": 2,
     "provides": {
       "moi.playback.host": 1
     },
     "sdk": {
-      "min": "0.54.0",
+      "min": "0.71.0",
       "before": "1.0.0"
     },
     "targets": {

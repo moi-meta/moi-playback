@@ -165,10 +165,6 @@ static const MoiPlaybackHostV1 host = {
     .extension = extension
 };
 
-const MoiPlaybackHostV1 *moi_playback_host_v1(void) {
-    return &host;
-}
-
 static void moi_playback_register(SDL_Window *win) {
     window = win;
     moi_plugin_bind("moi_player_window", (void *)window_action);
