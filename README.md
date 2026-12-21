@@ -1,8 +1,8 @@
 # moi-playback
 
-Play a local file or a bundled asset. Windows uses Windows Media Playback and Android uses MediaPlayer. On macOS and Linux x64 install [moi-mpv 3.2.2](https://github.com/moi-meta/moi-mpv) and import `moi-mpv:mpv` alongside `moi-playback:playback`. This also selects libmpv on Windows or Android.
+Use [moi-playback 0.4.0](https://github.com/moi-meta/moi-playback/tree/v0.4.0) with [moi 0.85](https://github.com/moi-meta/moi/blob/v0.85.0/docs/sdk-upgrades.md). The catalog also admits 1.0.0-rc.1, 1.0.0-rc.2 and stable 1.0.x. For an older SDK, keep [0.3.0](https://github.com/moi-meta/moi-playback/tree/v0.3.0) and its original pins.
 
-**[0.3.0](https://github.com/moi-meta/moi-playback/releases/tag/v0.3.0)** · [moi SDK](https://github.com/moi-meta/moi#installation) 0.71.0 or later in the 0.x series
+Play a local file or a bundled asset. Windows uses Windows Media Playback and Android uses MediaPlayer. On macOS and Linux x64 install [moi-mpv 3.2.2](https://github.com/moi-meta/moi-mpv) and import `moi-mpv:mpv` alongside `moi-playback:playback`. This also selects libmpv on Windows or Android.
 
 **Targets** Windows x64, Linux x64, macOS ARM64 and x64, Android ARM64 and x86-64
 
@@ -13,7 +13,7 @@ The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .`
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-playback@0.3.0
+moi add moi-playback@0.4.0
 ```
 
 ```scheme
@@ -39,4 +39,4 @@ See [Sona](https://github.com/moi-meta/moi/tree/main/examples/sona) for a workin
 
 ## Release probe
 
-From a [moi 0.83.0 or later](https://github.com/moi-meta/moi/blob/main/docs/testing.md#testing-an-app) checkout, run `moi test --suite package-probe --source ../moi-playback`. This builds a temporary release from the local package and runs [the probe](tests/probe/main.moi) with the SDK’s expectations.
+From a [moi 0.85.0 or later](https://github.com/moi-meta/moi/blob/main/docs/testing.md#testing-an-app) checkout, run `moi test --suite package-probe --source ../moi-playback`. This builds a temporary release from the local package and runs [the probe](tests/probe/main.moi) with the SDK’s expectations.
