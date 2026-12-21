@@ -31,7 +31,7 @@ Call `prepare!` on the SDL thread. A true result means the file was accepted for
 
 Use `load-asset!` for a bundled asset. Read `status`, `duration` and `position` during updates. Draw with `video!` and a layout bounds value. Use `pause!`, `seek!` (seconds) and `close!` to manage playback. `choose!` and `selection` use the system picker.
 
-The package provides `moi.playback.host` revision 1 and accepts one `moi.playback` revision 1 provider. The [contract](https://github.com/moi-meta/moi/blob/main/native/include/moi_playback.h) uses named provider tables on plugin ABI 2. Decoders look up `moi.playback.host` with `moi_provider_find` and the size of `MoiPlaybackHostV1`. For tags and artwork add [moi-metadata](https://github.com/moi-meta/moi-metadata) separately.
+The package provides `moi.playback.host` revision 1 and accepts one `moi.playback` revision 1 provider. The [contract](https://github.com/moi-meta/moi/blob/main/platforms/shared/include/moi_playback.h) uses named provider tables on plugin ABI 2. Decoders look up `moi.playback.host` with `moi_provider_find` and the size of `MoiPlaybackHostV1`. For tags and artwork add [moi-metadata](https://github.com/moi-meta/moi-metadata) separately.
 
 [MIT license](LICENSE).
 
