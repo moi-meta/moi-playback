@@ -13,7 +13,7 @@
 (moi/log-line "PASS package probe")
 
 (defevent update [model event]
-  (on (tap x y)
+  (on :tap [x y]
     => (+ 1 model))
   (else => model))
 
