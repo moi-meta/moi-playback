@@ -1,111 +1,186 @@
 {
-  "schema": 1,
+  "schema": 2,
   "libraries": {
     "moi-playback": {
       "load-asset!": {
         "summary": "Load bundled media by a relative asset name. Use forward slashes and omit a leading slash.",
         "returns": "A boolean indicating whether the player accepted the request. Check `status` for progress.",
-        "example": "(@ \"audio/intro.ogg\")"
+        "example": "(@ \"audio/intro.ogg\")",
+        "parameters": {
+          "name": {
+            "type": "string",
+            "description": "Relative path within the asset directory."
+          }
+        },
+        "since": "0.1.0"
       },
       "load-file!": {
         "summary": "Load a filesystem path or a selected Android content URI. Decoding can finish later.",
         "returns": "A boolean indicating whether the request was accepted.",
-        "example": "(@ (car paths))"
+        "example": "(@ (car paths))",
+        "parameters": {
+          "path": {
+            "type": "string",
+            "description": "File path or provider URI."
+          }
+        },
+        "related": [
+          "status",
+          "close!",
+          "play!"
+        ],
+        "lifecycle": "Observe status before assuming playback has started. Release the media with close!.",
+        "since": "0.1.0"
       },
       "play!": {
         "summary": "Start or resume the current media.",
         "returns": "A boolean indicating whether playback was requested successfully.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "pause!": {
         "summary": "Pause the current media at its playhead.",
         "returns": "A boolean indicating whether the request succeeded.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "close!": {
         "summary": "Leave fullscreen and release the current media.",
         "returns": "No useful value.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "seek!": {
         "summary": "Seek to an absolute position in seconds, from 0 to 2147483. For drag previews, send the final position on release.",
         "returns": "A boolean indicating whether the seek was accepted.",
-        "example": "(@ (+ (%position) 10))"
+        "example": "(@ (+ (%position) 10))",
+        "parameters": {
+          "seconds": {
+            "type": "real",
+            "description": "Absolute playback time in seconds."
+          }
+        },
+        "since": "0.1.0"
       },
       "volume!": {
         "summary": "Set the player volume from 0 (silent) to 1 (full).",
         "returns": "A success flag.",
-        "example": "(@ 0.75)"
+        "example": "(@ 0.75)",
+        "parameters": {
+          "level": {
+            "type": "real",
+            "description": "Level between zero and one."
+          }
+        },
+        "since": "0.1.0"
       },
       "speed!": {
         "summary": "Set the playback multiplier from 0.5 to 2. Use 1 for normal speed.",
         "returns": "A success flag.",
-        "example": "(@ 1.25)"
+        "example": "(@ 1.25)",
+        "parameters": {
+          "rate": {
+            "type": "real",
+            "description": "Playback multiplier from 0.5 to 2."
+          }
+        },
+        "since": "0.1.0"
       },
       "position": {
         "summary": "Read the current playhead in seconds.",
         "returns": "A nonnegative number.",
-        "example": "(def elapsed (@))"
+        "example": "(def elapsed (@))",
+        "since": "0.1.0"
       },
       "duration": {
         "summary": "Read the length of the current media in seconds.",
         "returns": "A nonnegative number, or zero when unknown.",
-        "example": "(def total (@))"
+        "example": "(def total (@))",
+        "since": "0.1.0"
       },
       "status": {
         "summary": "Check the current state of the media player.",
         "returns": "One of `empty`, `loading`, `paused`, `playing`, `ended` or `failed`.",
-        "example": "(eq? (@) 'playing)"
+        "example": "(eq? (@) 'playing)",
+        "since": "0.1.0"
       },
       "video-size": {
         "summary": "Read the source dimensions before fitting the video into its display area.",
         "returns": "Layout bounds at the origin. Check for positive width and height.",
-        "example": "(layout/width (@))"
+        "example": "(layout/width (@))",
+        "since": "0.1.0"
       },
       "video!": {
         "summary": "Show the video centered in absolute viewport bounds, preserving its aspect ratio.",
         "returns": "A boolean. Returns `#f` when there is no video size or the draw failed.",
-        "example": "(@ (layout/bounds 0 0 640 360))"
+        "example": "(@ (layout/bounds 0 0 640 360))",
+        "parameters": {
+          "box": {
+            "type": "region",
+            "description": "Absolute viewport bounds."
+          }
+        },
+        "since": "0.1.0"
       },
       "hide-video!": {
         "summary": "Hide the video surface while keeping the player loaded.",
         "returns": "No useful value.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "fullscreen!": {
         "summary": "Request fullscreen with `#t` or restore the window with `#f`.",
         "returns": "A success flag.",
-        "example": "(@ #t)"
+        "example": "(@ #t)",
+        "parameters": {
+          "flag": {
+            "type": "boolean",
+            "description": "True enters fullscreen."
+          }
+        },
+        "since": "0.1.0"
       },
       "brightness!": {
         "summary": "Set playback brightness using a level from 0 to 1.",
         "returns": "No useful value.",
-        "example": "(@ 0.8)"
+        "example": "(@ 0.8)",
+        "parameters": {
+          "level": {
+            "type": "real",
+            "description": "Level between zero and one."
+          }
+        },
+        "since": "0.1.0"
       },
       "choose!": {
         "summary": "Open the platform media picker. Poll `selection` for the result.",
         "returns": "A boolean indicating whether the picker started.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "selection": {
         "summary": "Collect the result of the file picker once it is ready.",
         "returns": "A list of paths or content URIs, an empty list on cancellation, or `#f` while waiting.",
-        "example": "(if-let [paths (@)] (append queue paths) queue)"
+        "example": "(if-let [paths (@)] (append queue paths) queue)",
+        "since": "0.1.0"
       },
       "document-provider?": {
         "summary": "Check whether folder selection uses document grants instead of filesystem paths.",
         "returns": "True on Android, false on Windows and Linux.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "choose-directory!": {
         "summary": "Open a folder picker. Use `directory-selection` to collect the result.",
         "returns": "A boolean indicating whether the picker started.",
-        "example": "(@)"
+        "example": "(@)",
+        "since": "0.1.0"
       },
       "directory-selection": {
         "summary": "Collect the result of the folder picker.",
         "returns": "A list with the selected path or tree URI, an empty list on cancellation, or `#f` while waiting.",
-        "example": "(def folders (@))"
+        "example": "(def folders (@))",
+        "since": "0.1.0"
       }
     }
   }

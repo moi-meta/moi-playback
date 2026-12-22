@@ -1,16 +1,12 @@
 {
   "name": "moi-playback",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "native": {
     "abi": 2,
     "provides": {
       "moi.playback.host": 1
     },
-    "sdk": {
-      "min": "0.85.0",
-      "before": "1.1.0",
-      "candidates": ["1.0.0-rc.1", "1.0.0-rc.2"]
-    },
+    "sdk": { "min": "1.1.0", "before": "2.0.0" },
     "targets": {
       "windows-x64": {
         "sources": [

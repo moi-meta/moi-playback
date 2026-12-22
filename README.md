@@ -1,6 +1,8 @@
 # moi-playback
 
-Use [moi-playback 0.4.0](https://github.com/moi-meta/moi-playback/tree/v0.4.0) with [moi 0.85](https://github.com/moi-meta/moi/blob/v0.85.0/docs/sdk-upgrades.md). The catalog also admits 1.0.0-rc.1, 1.0.0-rc.2 and stable 1.0.x. For an older SDK, keep [0.3.0](https://github.com/moi-meta/moi-playback/tree/v0.3.0) and its original pins.
+Play audio and video using platform engines or a decoder provider.
+
+**0.5.0** for moi 1.1 · [API reference](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-playback@0.5.0) · [For moi 1.0.x](https://github.com/moi-meta/moi-playback/tree/v0.4.0)
 
 Play a local file or a bundled asset. Windows uses Windows Media Playback and Android uses MediaPlayer. On macOS and Linux x64 install [moi-mpv 3.2.2](https://github.com/moi-meta/moi-mpv) and import `moi-mpv:mpv` alongside `moi-playback:playback`. This also selects libmpv on Windows or Android.
 
@@ -13,7 +15,7 @@ The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .`
 Run from the directory containing `moi.json`.
 
 ```sh
-moi add moi-playback@0.4.0
+moi add moi-playback@0.5.0
 ```
 
 ```scheme
@@ -39,4 +41,36 @@ See [Sona](https://github.com/moi-meta/moi/tree/main/examples/sona) for a workin
 
 ## Release probe
 
-From a [moi 0.85.0 or later](https://github.com/moi-meta/moi/blob/main/docs/testing.md#testing-an-app) checkout, run `moi test --suite package-probe --source ../moi-playback`. This builds a temporary release from the local package and runs [the probe](tests/probe/main.moi) with the SDK’s expectations.
+From a [moi 1.1.0 or later](https://github.com/moi-meta/moi/blob/main/docs/testing.md#testing-an-app) checkout, run `moi test --suite package-probe --source ../moi-playback`. This builds a temporary release from the local package and runs [the probe](tests/probe/main.moi) with the SDK’s expectations.
+
+## Public API
+
+Select a call for its parameters, return value, examples and source. For local help use `moi api list moi-playback`.
+
+### `moi-playback`
+
+`(import moi-playback:playback)`
+
+| Call | Purpose |
+| --- | --- |
+| [`(playback/brightness! level)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/brightness!) | Set playback brightness using a level from 0 to 1. |
+| [`(playback/choose!)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/choose!) | Open the platform media picker. Poll `selection` for the result. |
+| [`(playback/choose-directory!)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/choose-directory!) | Open a folder picker. Use `directory-selection` to collect the result. |
+| [`(playback/close!)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/close!) | Leave fullscreen and release the current media. |
+| [`(playback/directory-selection)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/directory-selection) | Collect the result of the folder picker. |
+| [`(playback/document-provider?)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/document-provider%3F) | Check whether folder selection uses document grants instead of filesystem paths. |
+| [`(playback/duration)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/duration) | Read the length of the current media in seconds. |
+| [`(playback/fullscreen! flag)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/fullscreen!) | Request fullscreen with `#t` or restore the window with `#f`. |
+| [`(playback/hide-video!)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/hide-video!) | Hide the video surface while keeping the player loaded. |
+| [`(playback/load-asset! name)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/load-asset!) | Load bundled media by a relative asset name. Use forward slashes and omit a leading slash. |
+| [`(playback/load-file! path)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/load-file!) | Load a filesystem path or a selected Android content URI. Decoding can finish later. |
+| [`(playback/pause!)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/pause!) | Pause the current media at its playhead. |
+| [`(playback/play!)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/play!) | Start or resume the current media. |
+| [`(playback/position)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/position) | Read the current playhead in seconds. |
+| [`(playback/seek! seconds)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/seek!) | Seek to an absolute position in seconds, from 0 to 2147483. For drag previews, send the final position on release. |
+| [`(playback/selection)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/selection) | Collect the result of the file picker once it is ready. |
+| [`(playback/speed! rate)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/speed!) | Set the playback multiplier from 0.5 to 2. Use 1 for normal speed. |
+| [`(playback/status)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/status) | Check the current state of the media player. |
+| [`(playback/video! box)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/video!) | Show the video centered in absolute viewport bounds, preserving its aspect ratio. |
+| [`(playback/video-size)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/video-size) | Read the source dimensions before fitting the video into its display area. |
+| [`(playback/volume! level)`](https://moi-meta.github.io/moi/v1.1.0/#moi-playback@0.5.0/volume!) | Set the player volume from 0 (silent) to 1 (full). |
