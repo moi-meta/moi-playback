@@ -181,6 +181,36 @@
         "returns": "A list with the selected path or tree URI, an empty list on cancellation, or `#f` while waiting.",
         "example": "(def folders (@))",
         "since": "0.1.0"
+      },
+      "audio-focus!": {
+        "summary": "Select game or media usage and opt into delayed focus, ducking and transient recovery for the next platform player. Use manual to restore default behavior.",
+        "returns": "True for Android platform playback. Other backends manage their own focus.",
+        "example": "(@ :game)",
+        "parameters": {
+          "policy": {
+            "type": "symbol",
+            "description": "One of manual, media or game."
+          }
+        },
+        "platforms": "Android platform player. Desktops return false.",
+        "since": "0.7.0"
+      },
+      "playlist-controller": {
+        "summary": "Create an ordered controller for an immutable list of tracks. Pass current status, desired playing state and a load request callback to the returned procedure.",
+        "returns": "A procedure that returns load, play, pause, ended, failed or #f. A load invokes the callback once.",
+        "example": "(@ tracks #t)",
+        "parameters": {
+          "tracks": {
+            "type": "list",
+            "description": "Nonempty ordered track list."
+          },
+          "loop?": {
+            "type": "boolean",
+            "description": "Return to the first track at the end."
+          }
+        },
+        "platforms": "All playback targets.",
+        "since": "0.7.0"
       }
     }
   }

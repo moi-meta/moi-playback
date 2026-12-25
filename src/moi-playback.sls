@@ -1,9 +1,39 @@
 (library (moi-playback)
-  (export load-asset! load-file! play! pause! close! seek! volume! speed!
+  (export audio-focus! playlist-controller load-asset! load-file! play! pause! close! seek! volume! speed!
           position duration status video-size video! hide-video! fullscreen! brightness! choose! selection
           choose-directory! directory-selection document-provider?)
   (import (chezscheme) (prefix (moi layout) l:))
   (define command (foreign-procedure "moi_player_call" (int string double) double))
+  (define (audio-focus! policy)
+    (let ([mode (case policy [(manual) 0.0] [(media) 1.0] [(game) 2.0]
+                  [else (error 'audio-focus! "expected manual, game or media")])])
+      (not (zero? (command 19 "" mode)))))
+  (define (playlist-controller tracks loop?)
+    (unless (and (list? tracks) (pair? tracks) (boolean? loop?))
+      (error 'playlist-controller "expected nonempty tracks and a boolean"))
+    (let ([remaining tracks] [pending #f] [started #f] [last #f] [finished #f])
+      (lambda (state wanted? load!)
+        (define (load-next)
+          (set! pending #t)
+          (set! started #f)
+          (if (load! (car remaining)) 'load (begin (set! finished 'failed) 'failed)))
+        (let ([explicit? (and wanted? (not last))])
+          (set! last wanted?)
+          (cond
+            [finished finished]
+            [(eq? state 'failed) (set! finished 'failed) 'failed]
+            [(eq? state 'playing) (set! pending #f) (set! started #t) (and (not wanted?) 'pause)]
+            [(eq? state 'paused)
+             (set! pending #f)
+             (cond [(not wanted?) (and started (begin (set! started #f) 'pause))]
+                   [(or explicit? (not started)) (set! started #t) 'play]
+                   [else #f])]
+            [(or pending (not wanted?)) #f]
+            [(eq? state 'empty) (load-next)]
+            [(eq? state 'ended)
+             (set! remaining (if (and loop? (null? (cdr remaining))) tracks (cdr remaining)))
+             (if (pair? remaining) (load-next) (begin (set! finished 'ended) 'ended))]
+            [else #f])))))
   (define draw (foreign-procedure "moi_player_video" (double double double double) int))
   (define light (foreign-procedure "moi_player_light" (double) void))
   (define (brightness! level)

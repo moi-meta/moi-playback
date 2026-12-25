@@ -10,6 +10,21 @@
   (expect-raises error? (playback/fullscreen! 'yes))
   (expect (playback/status) => 'empty))
 
+(test "Ordered playback does not fight transient pause or replay a load"
+  (def step (playback/playlist-controller '(a b) #f))
+  (defn load-track [track] (memq track '(a b)))
+  (expect (step :empty #t load-track) => :load)
+  (expect (step :empty #t load-track) => #f)
+  (expect (step :paused #t load-track) => :play)
+  (expect (step :paused #t load-track) => #f)
+  (expect (step :playing #f load-track) => :pause)
+  (expect (step :paused #t load-track) => :play)
+  (expect (step :ended #t load-track) => :load)
+  (expect (step :paused #t load-track) => :play)
+  (expect (step :ended #t load-track) => :ended)
+  (expect-raises error? (playback/audio-focus! :none))
+  (expect (boolean? (playback/audio-focus! :game))))
+
 (moi/log-line "PASS package probe")
 
 (defevent update [model event]

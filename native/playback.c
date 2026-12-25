@@ -58,6 +58,13 @@ static const char *moi_player_next(void) {
 }
 
 static double moi_player_call(int op, const char *path, double value) {
+    if (op == 19) {
+#ifdef __ANDROID__
+        return moi_player_command(op, "", value);
+#else
+        return 0;
+#endif
+    }
     if (op == LOAD || op == STOP) {
         if (backend) backend->close();
 #if !defined(MOI_LINUX) && !defined(MOI_MACOS)
@@ -180,9 +187,18 @@ static void moi_playback_register(SDL_Window *win) {
 #undef BIND
 }
 
+#ifdef __ANDROID__
+static void audio_active(bool foreground) {
+    if (!backend) moi_player_command(20, "", foreground ? 1 : 0);
+}
+#endif
+
 static const MoiProvider providers[] = { MOI_PROVIDER("moi.playback.host", 1, host) };
 const MoiPluginV2 moi_moi_playback_plugin = {
     .init = moi_playback_register,
+#ifdef __ANDROID__
+    .active = audio_active,
+#endif
 #if !defined(MOI_LINUX) && !defined(MOI_MACOS)
     .reset = moi_player_reset,
 #endif

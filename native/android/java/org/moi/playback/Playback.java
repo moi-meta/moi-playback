@@ -38,6 +38,9 @@ public final class Playback implements TextureView.SurfaceTextureListener {
     private AudioFocusRequest focus;
     private AudioManager audio;
     private float speed = 1;
+    private static volatile int nextPolicy;
+    private final int policy = nextPolicy;
+    private final FocusPolicy intent = new FocusPolicy();
 
 
     private Playback(Activity owner) { this.owner = owner; }
@@ -104,6 +107,7 @@ public final class Playback implements TextureView.SurfaceTextureListener {
     }
 
     public static double call(Activity owner, int op, byte[] bytes, double value) {
+        if (op == 19) { nextPolicy = (int)value; return 1; }
         if (op == 18) {
             ui.post(() -> {
                 if (owner == null || owner.isFinishing()) return;
@@ -149,13 +153,13 @@ public final class Playback implements TextureView.SurfaceTextureListener {
         if (current != this) return;
         try {
             player = new MediaPlayer();
-            AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
+            AudioAttributes attrs = new AudioAttributes.Builder().setUsage(policy == 2 ? AudioAttributes.USAGE_GAME : AudioAttributes.USAGE_MEDIA).build();
             player.setAudioAttributes(attrs);
             audio = owner.getSystemService(AudioManager.class);
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setAudioAttributes(attrs).setOnAudioFocusChangeListener(change -> {
-                    if (change < 0 && state == PLAYING) apply(3, 0);
-                }, ui).build();
+                .setAudioAttributes(attrs).setAcceptsDelayedFocusGain(policy != 0)
+                .setWillPauseWhenDucked(true)
+                .setOnAudioFocusChangeListener(this::changed, ui).build();
             player.setOnErrorListener((mp, what, extra) -> { fail(); return true; });
             player.setOnVideoSizeChangedListener((mp, a, b) -> { width = a; height = b; });
             player.setOnPreparedListener(mp -> {
@@ -166,6 +170,7 @@ public final class Playback implements TextureView.SurfaceTextureListener {
             });
             player.setOnCompletionListener(mp -> {
                 if (current == this && state != FAILED) {
+                    intent.cancel();
                     state = ENDED;
                     time = duration;
                     audio.abandonAudioFocusRequest(focus);
@@ -192,31 +197,71 @@ public final class Playback implements TextureView.SurfaceTextureListener {
         }
     };
 
+    private void pauseTransport() {
+        if (state == PLAYING) {
+            player.pause();
+            time = player.getCurrentPosition();
+            state = PAUSED;
+        }
+    }
+
+    private void gain() {
+        float gain = intent.gain();
+        player.setVolume(gain, gain);
+    }
+
+    private void play() {
+        gain();
+        if (state == PLAYING) return;
+        player.start();
+        state = PLAYING;
+        if (speed != 1) apply(11, speed);
+        ui.removeCallbacks(clock);
+        clock.run();
+    }
+
+    private void changed(int change) {
+        if (current != this || player == null || state == FAILED || state == LOADING) return;
+        try {
+            if (change == AudioManager.AUDIOFOCUS_LOSS || (change < 0 && policy == 0)) apply(3, 0);
+            else if (policy != 0 && change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                intent.ducked = true;
+                gain();
+            } else if (change < 0) pauseTransport();
+            else if (policy != 0 && intent.resume()) play();
+        } catch (RuntimeException error) { fail(); }
+    }
+
     private void apply(int op, double value) {
+        if (op == 20 && policy != 0) {
+            intent.active(value != 0);
+            if (value == 0) apply(3, 0);
+            return;
+        }
         if (current != this || player == null || state == FAILED || state == LOADING) return;
         try {
             switch (op) {
                 case 2:
-                    if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return;
-                    player.start();
-                    state = PLAYING;
-                    if (speed != 1) apply(11, speed);
-                    ui.removeCallbacks(clock); clock.run();
+                    if (policy != 0 && !intent.request()) return;
+                    int result = audio.requestAudioFocus(focus);
+                    if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) play();
+                    else if (result != AudioManager.AUDIOFOCUS_REQUEST_DELAYED) intent.cancel();
                     break;
                 case 3:
-                    if (state == PLAYING) {
-                        player.pause();
-                        time = player.getCurrentPosition();
-                        state = PAUSED;
-                        audio.abandonAudioFocusRequest(focus);
-                    }
+                    intent.cancel();
+                    pauseTransport();
+                    audio.abandonAudioFocusRequest(focus);
                     break;
                 case 4:
                     time = (int)(value * 1000);
                     if (state == ENDED) state = PAUSED;
                     player.seekTo(time, MediaPlayer.SEEK_CLOSEST);
                     break;
-                case 5: player.setVolume((float)value, (float)value); break;
+                case 5:
+                    intent.volume((float)value);
+                    gain();
+                    if (policy != 0 && value == 0) apply(3, 0);
+                    break;
                 case 11:
                     speed = (float)value;
                     if (state == PLAYING) player.setPlaybackParams(player.getPlaybackParams().setSpeed(speed));
@@ -267,6 +312,7 @@ public final class Playback implements TextureView.SurfaceTextureListener {
     public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int w, int h) {}
     private void fail() { state = FAILED; release(); }
     private void release() {
+        intent.cancel();
         ui.removeCallbacks(clock);
         if (focus != null) audio.abandonAudioFocusRequest(focus);
         if (player != null) { player.release(); player = null; }
